@@ -1,0 +1,87 @@
+// // prisma/schema.prisma
+
+// generator client {
+//   provider = "prisma-client-js"
+//   previewFeatures = ["driverAdapters"] // Required for Prisma 7 adapters
+// }
+
+// datasource db {
+//   provider = "postgresql" // or "sqlite" if you want to test locally without internet first
+//   // url      = env("DATABASE_URL")
+// }
+
+// model Workflow {
+//   id          String   @id @default(uuid())
+//   name        String
+//   description String?  @default("No description")
+//   createdAt   DateTime @default(now())
+//   updatedAt   DateTime @updatedAt
+  
+//   steps       Step[]
+//   runs        Run[]
+// }
+
+// model Step {
+//   id          String   @id @default(uuid())
+//   workflowId  String
+//   order       Int      // 1, 2, 3...
+//   type        String   // "SUMMARY", "TRANSLATE", "CUSTOM"
+//   prompt      String   @db.Text // The instruction for Gemini
+  
+//   workflow    Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+// }
+
+// model Run {
+//   id          String   @id @default(uuid())
+//   workflowId  String
+//   input       String   @db.Text
+//   output      Json?    // Stores the results of all steps: ["Res 1", "Res 2"]
+//   status      String   // "COMPLETED", "FAILED"
+//   createdAt   DateTime @default(now())
+  
+//   workflow    Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+// }
+
+// --- PRISMA SCHEMA SEGMENT ---
+// Description: Prisma 7 configuration for LibSQL (SQLite)
+// Changes: Removed deprecated previewFeatures for driverAdapters.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Workflow {
+  id          String   @id @default(uuid())
+  name        String
+  description String?  @default("No description")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  steps       Step[]
+  runs        Run[]
+}
+
+model Step {
+  id          String   @id @default(uuid())
+  workflowId  String
+  order       Int      
+  type        String   
+  prompt      String   
+  
+  workflow    Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+}
+
+model Run {
+  id          String   @id @default(uuid())
+  workflowId  String
+  input       String   
+  output      Json?    
+  status      String   
+  createdAt   DateTime @default(now())
+  
+  workflow    Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+}
